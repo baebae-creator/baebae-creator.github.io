@@ -17,7 +17,7 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 let toastT;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 function show(html, cls = '') { app.className = cls; app.innerHTML = html; window.scrollTo(0, 0); const h = $('h1', app); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
-const nav = (on) => `<nav class="nav" aria-label="주요 메뉴">${[['#/', '오늘', 'home'], ['#/course', '8주 과정', 'course'], ['#/works', '내 작품', 'works'], ['#/me', '기록', 'me']].map(([h, t, k]) => `<a href="${h}"${k === on ? ' aria-current="page"' : ''}><span>${t}</span></a>`).join('')}</nav>`;
+const nav = (on) => `<nav class="nav" aria-label="주요 메뉴">${[['#/', '해결하기', 'hub', 'home'], ['#/t', '도구', 'tools', 'conn'], ['#/c', '코드', 'codes', 'code'], ['#/today', '8주 과정', 'home', 'cap'], ['#/works', '내 것', 'works', 'bag']].map(([h, t, k, i]) => `<a href="${h}"${k === on ? ' aria-current="page"' : ''}>${ico(i, 24)}<span>${t}</span></a>`).join('')}</nav>`;
 
 function strip(w, wi) {
   const cells = w.days.map((d, i) => { const n = wi * 7 + i + 1, dn = !!S.done[n], cur = n === nextDay(); return `<a href="#/d/${n}" class="cell${dn ? ' dn' : ''}${cur ? ' cur' : ''}" aria-label="${n}일째 ${esc(d.title)}${dn ? ', 완료' : cur ? ', 오늘 할 차례' : ''}">${n}</a>`; }).join('');
@@ -27,17 +27,17 @@ function home() {
   const n = nextDay(), c = Object.keys(S.done).length;
   if (!n) return show(`<header class="top"><h1>56일을 모두 마쳤어요</h1><p>처음부터 끝까지 직접 해냈습니다.</p></header><main class="pad"><a class="btn blue" href="#/works">내 작품집 보기</a>${cal()}</main>${nav('home')}`, 'withnav');
   const d = day(n), w = weekOf(n);
-  show(`<header class="hero"><p class="wk">${Math.floor((n - 1) / 7) + 1}주차, ${esc(w.title)}</p><h1><b>${n}일째</b>${esc(d.title)}</h1><p class="lead">${esc(d.goal)}</p><a class="btn yellow" href="#/d/${n}">${S.pos[n] ? '이어서 하기' : c ? '오늘 미션 시작' : '첫 미션 시작'}</a><p class="tm">${d.min}분</p></header><main class="pad">${cal()}</main>${nav('home')}`, 'withnav');
+  show(`<header class="hero"><p class="wk">${Math.floor((n - 1) / 7) + 1}주차, ${esc(w.title)}</p><h1><b>${n}일째</b>${esc(d.title)}</h1><p class="lead">${esc(d.goal)}</p><a class="btn yellow" href="#/d/${n}">${S.pos[n] ? '이어서 하기' : c ? '오늘 미션 시작' : '첫 미션 시작'}</a><p class="tm">${d.min}분</p></header><main class="pad">${cal()}<a class="btn line" href="#/course">56일 내용 모두 보기</a></main>${nav('home')}`, 'withnav');
 }
 const cal = () => `<section class="cal"><h2>${Object.keys(S.done).length}일 완료, ${56 - Object.keys(S.done).length}일 남음</h2>${WEEKS.map((w, i) => `<div class="row"><span class="wn">${i + 1}주</span>${strip(w, i)}</div>`).join('')}</section>`;
 function course() {
-  show(`<header class="top"><h1>8주 뒤, 내 업무 도구 하나</h1><p>평일은 15~30분, 토요일은 결과물을 만드는 날입니다.</p></header><main class="pad">${WEEKS.map((w, i) => `<section class="week"><h2>${i + 1}주. ${esc(w.title)}</h2><p>${esc(w.goal)}</p><ol>${w.days.map((d, j) => { const n = i * 7 + j + 1; return `<li><a href="#/d/${n}"><span class="n${S.done[n] ? ' dn' : ''}">${n}</span><span>${esc(d.title)}</span></a></li>`; }).join('')}</ol></section>`).join('')}</main>${nav('course')}`, 'withnav');
+  show(`<header class="top"><h1>8주 뒤, 내 업무 도구 하나</h1><p>평일은 15~30분, 토요일은 결과물을 만드는 날입니다.</p></header><main class="pad">${WEEKS.map((w, i) => `<section class="week"><h2>${i + 1}주. ${esc(w.title)}</h2><p>${esc(w.goal)}</p><ol>${w.days.map((d, j) => { const n = i * 7 + j + 1; return `<li><a href="#/d/${n}"><span class="n${S.done[n] ? ' dn' : ''}">${n}</span><span>${esc(d.title)}</span></a></li>`; }).join('')}</ol></section>`).join('')}</main>${nav('home')}`, 'withnav');
 }
 
 /* 수업 */
 let L = null;
 function lesson(n) {
-  const d = day(n); if (!d) return location.replace('#/');
+  const d = day(n); if (!d) return location.replace('#/today');
   const steps = d.steps.slice();
   const rc = recall(n); if (rc) steps.splice(d.recallFirst ? 0 : 1, 0, rc);
   steps.push({ t: 'end' });
@@ -56,7 +56,7 @@ function recall(n) {
 }
 function frame(inner, foot, cls = '') {
   const pct = Math.round((L.i / (L.steps.length - 1)) * 100);
-  show(`<header class="bar"><a href="#/" class="x" aria-label="나가기"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18"/></svg></a><div class="prog" role="progressbar" aria-label="진행" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>${L.i ? '<button class="bk" type="button">이전</button>' : '<span class="bk"></span>'}</header><main class="step ${cls}">${inner}</main><footer class="foot">${foot}</footer>`, 'lesson');
+  show(`<header class="bar"><a href="#/today" class="x" aria-label="나가기"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18"/></svg></a><div class="prog" role="progressbar" aria-label="진행" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>${L.i ? '<button class="bk" type="button">이전</button>' : '<span class="bk"></span>'}</header><main class="step ${cls}">${inner}</main><footer class="foot">${foot}</footer>`, 'lesson');
   const b = $('button.bk'); if (b) b.onclick = () => { L.i--; step(); };
 }
 const go = () => { L.i++; S.pos[L.n] = L.i; save(); step(); };
@@ -146,7 +146,7 @@ const VIEW = {
   end() {
     const first = !S.done[L.n]; S.done[L.n] = S.done[L.n] || today(); if (L.total) S.score[L.n] = [L.right, L.total]; if (!S.dates.includes(today())) S.dates.push(today()); delete S.pos[L.n]; save();
     const n = L.n, nx = n < 56 ? day(n + 1) : null;
-    show(`<main class="end"><p>${n}일째 완료</p><h1>${esc(L.d.got)}</h1>${L.total ? `<p class="sc">한 번에 맞힌 문제 ${L.right}/${L.total}</p>` : ''}${strip(weekOf(n), Math.floor((n - 1) / 7))}${nx ? `<section class="nxt"><h2>다음 장면</h2><p>${esc(L.d.tease)}</p></section>` : '<section class="nxt"><h2>8주를 마쳤습니다</h2><p>작품집을 내려받아 보관하세요. 다음 작품은 이제 혼자서도 시작할 수 있습니다.</p></section>'}</main><footer class="foot"><a class="btn blue" href="#/">${first ? '오늘은 여기까지' : '처음으로'}</a>${nx ? `<a class="btn line" href="#/d/${n + 1}">이어서 ${n + 1}일째 하기</a>` : '<a class="btn line" href="#/works">내 작품집 보기</a>'}</footer>`, 'lesson done');
+    show(`<main class="end"><p>${n}일째 완료</p><h1>${esc(L.d.got)}</h1>${L.total ? `<p class="sc">한 번에 맞힌 문제 ${L.right}/${L.total}</p>` : ''}${strip(weekOf(n), Math.floor((n - 1) / 7))}${nx ? `<section class="nxt"><h2>다음 장면</h2><p>${esc(L.d.tease)}</p></section>` : '<section class="nxt"><h2>8주를 마쳤습니다</h2><p>작품집을 내려받아 보관하세요. 다음 작품은 이제 혼자서도 시작할 수 있습니다.</p></section>'}</main><footer class="foot"><a class="btn blue" href="#/today">${first ? '오늘은 여기까지' : '8주 과정으로'}</a>${nx ? `<a class="btn line" href="#/d/${n + 1}">이어서 ${n + 1}일째 하기</a>` : '<a class="btn line" href="#/works">내 작품집 보기</a>'}</footer>`, 'lesson done');
   }
 };
 function ask(s, next, rec, kick) {
@@ -203,19 +203,20 @@ function folioFile() {
 }
 function works() {
   const all = S.works.slice().sort((a, b) => b.n - a.n);
-  show(`<header class="top"><h1>내 작품</h1><p>${all.length ? `${all.length}개를 만들었어요. 이 휴대폰에만 저장돼요.` : '미션에서 쓰고 만든 것이 여기에 모여요.'}</p></header><main class="pad">${all.length ? '<button class="btn line" id="dl" type="button">작품집 파일로 받기</button>' : '<a class="btn blue" href="#/">첫 작품 만들러 가기</a>'}${all.map((w, i) => `<article class="wk1"><h2>${esc(w.title)}</h2><p class="cnt">${w.n}일째, ${esc(w.at)}</p><p class="wb">${nl(w.body)}</p><div class="acts">${w.url ? `<button type="button" data-s="${i}">링크 보내기</button>` : `<button type="button" data-c="${i}">글 복사</button>`}<a href="#/d/${w.n}">그날 미션</a></div></article>`).join('')}</main>${nav('works')}`, 'withnav');
+  show(`<header class="top"><h1>내 작품</h1><p>${all.length ? `${all.length}개를 만들었어요. 이 기기에만 저장돼요.` : '미션에서 쓰고 만든 것이 여기에 모여요.'}</p></header><main class="pad">${all.length ? '<button class="btn line" id="dl" type="button">작품집 파일로 받기</button>' : '<a class="btn blue" href="#/today">첫 작품 만들러 가기</a>'}<a class="btn line" href="#/me">기록 보기와 옮기기</a>${all.map((w, i) => `<article class="wk1"><h2>${esc(w.title)}</h2><p class="cnt">${w.n}일째, ${esc(w.at)}</p><p class="wb">${nl(w.body)}</p><div class="acts">${w.url ? `<button type="button" data-s="${i}">링크 보내기</button>` : `<button type="button" data-c="${i}">글 복사</button>`}<a href="#/d/${w.n}">그날 미션</a></div></article>`).join('')}</main>${nav('works')}`, 'withnav');
   if (all.length) $('#dl').onclick = folioFile; $$('[data-c]').forEach((b) => b.onclick = () => copy(all[+b.dataset.c].body)); $$('[data-s]').forEach((b) => b.onclick = () => share(all[+b.dataset.s].title, all[+b.dataset.s].url));
 }
 function me() {
   const c = Object.keys(S.done).length, v = Object.values(S.score), r = v.reduce((a, x) => a + x[0], 0), t = v.reduce((a, x) => a + x[1], 0);
-  show(`<header class="top"><h1>기록</h1></header><main class="pad"><dl class="st"><div><dt>마친 날</dt><dd>${c}/56</dd></div><div><dt>공부한 날짜 수</dt><dd>${S.dates.length}일</dd></div><div><dt>한 번에 맞힌 문제</dt><dd>${t ? `${r}/${t}` : '아직 없음'}</dd></div><div><dt>다시 볼 문제</dt><dd>${S.miss.length}개</dd></div><div><dt>만든 작품</dt><dd>${S.works.length}개</dd></div></dl><section class="box"><h2>기록 옮기기</h2><p>기록은 이 기기에만 있어요. 휴대폰을 바꾸기 전에 파일로 받아 두세요.</p><button class="btn line" id="ex" type="button">기록 파일 받기</button><label class="btn line" for="im">기록 파일 불러오기</label><input class="vh" id="im" type="file" accept="application/json,.json"></section><section class="box"><h2>기록 지우기</h2><p>마친 날과 작품이 모두 사라지고 되돌릴 수 없어요.</p><button class="btn red" id="rs" type="button">모두 지우기</button></section><p><a href="privacy.html">개인정보 처리 안내</a></p></main>${nav('me')}`, 'withnav');
-  $('#ex').onclick = () => download('AI56일_기록.json', JSON.stringify(S), 'application/json');
+  show(`<header class="top"><h1>기록</h1></header><main class="pad"><dl class="st"><div><dt>마친 날</dt><dd>${c}/56</dd></div><div><dt>공부한 날짜 수</dt><dd>${S.dates.length}일</dd></div><div><dt>한 번에 맞힌 문제</dt><dd>${t ? `${r}/${t}` : '아직 없음'}</dd></div><div><dt>다시 볼 문제</dt><dd>${S.miss.length}개</dd></div><div><dt>만든 작품</dt><dd>${S.works.length}개</dd></div></dl><section class="box"><h2>기록 옮기기</h2><p>기록은 이 기기에만 있어요. 휴대폰을 바꾸기 전에 파일로 받아 두세요.</p><button class="btn line" id="ex" type="button">기록 파일 받기</button><label class="btn line" for="im">기록 파일 불러오기</label><input class="vh" id="im" type="file" accept="application/json,.json"></section><section class="box"><h2>기록 지우기</h2><p>마친 날과 작품이 모두 사라지고 되돌릴 수 없어요.</p><button class="btn red" id="rs" type="button">모두 지우기</button></section><p><a href="privacy.html">개인정보 처리 안내</a></p></main>${nav('works')}`, 'withnav');
+  $('#ex').onclick = () => download('휴마나_기록.json', JSON.stringify(S), 'application/json');
   $('#im').onchange = async (e) => { try { const o = JSON.parse(await e.target.files[0].text()); if (!o || typeof o.done !== 'object' || !Array.isArray(o.works) || !Array.isArray(o.dates) || !Array.isArray(o.miss)) throw 0; if (!confirm('지금 기록을 불러온 기록으로 바꿀까요?')) return; const n = fresh(); for (let i = 1; i <= 56; i++) { if (o.done[i]) n.done[i] = String(o.done[i]).slice(0, 10); const q = o.score && o.score[i]; if (Array.isArray(q)) n.score[i] = [+q[0] || 0, +q[1] || 0]; } n.dates = o.dates.map((x) => String(x).slice(0, 10)); n.miss = o.miss.filter((x) => x && typeof x.q === 'string' && +x.k).map((x) => ({ k: +x.k, q: x.q })); n.works = o.works.filter((w) => w && w.title && +w.n >= 1 && +w.n <= 56).map((w) => Object.assign({}, w, { n: +w.n, title: String(w.title), body: String(w.body || ''), at: String(w.at || '').slice(0, 10), url: typeof w.url === 'string' && w.url.startsWith(location.origin) ? w.url : undefined })); S = n; save(); toast('기록을 불러왔어요.'); me(); } catch (x) { toast('이 앱의 기록 파일이 아니에요.'); } };
   $('#rs').onclick = () => { if (confirm('모든 기록과 작품을 지울까요? 되돌릴 수 없어요.')) { S = fresh(); save(); me(); toast('모두 지웠어요.'); } };
 }
 function route() {
+  clearTimeout(playT);
   const h = location.hash.replace(/^#\/?/, ''), [a, b] = [h.split('/')[0], h.split('/').slice(1).join('/')];
-  if (a === 'd') return lesson(+b); if (a === 'course') return course(); if (a === 'works') return works(); if (a === 'me') return me(); if (a === 'q') return sharedQuiz(b); if (a === 'g') return sharedGame(b); home();
+  if (a === 'd') return lesson(+b); if (a === 'course') return course(); if (a === 'works') return works(); if (a === 'me') return me(); if (a === 'q') return sharedQuiz(b); if (a === 'g') return sharedGame(b); if (a === 'today') return home(); if (a === 'f') return field(b); if (a === 'r') { const [f, n] = b.split('/'); return recipe(f, +n); } if (a === 't') return b ? tool(b) : tools(); if (a === 'c') return b ? lab(+b) : codes(); if (a === 'pc') return pccode(+b); hub();
 }
 addEventListener('hashchange', route); route();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
